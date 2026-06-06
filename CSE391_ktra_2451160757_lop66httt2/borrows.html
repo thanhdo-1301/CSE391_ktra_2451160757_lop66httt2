@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Phiếu Mượn Sách</title>
+    <link rel="stylesheet" href="css/borrows.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> Quản Lý Phiếu Mượn Sách </h1>
+            <p>Hệ thống quản lý phiếu mượn thư viện</p>
+        </div>
+
+        <div class="content">
+            <!-- Statistics Section -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Tổng số phiếu mượn</h3>
+                    <div class="number" id="totalBorrows">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Số phiếu đang mượn</h3>
+                    <div class="number" id="activeBorrows">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Số phiếu đã trả</h3>
+                    <div class="number" id="returnedBorrows">0</div>
+                </div>
+            </div>
+
+            <!-- Button Group -->
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="openAddModal()">+ Thêm Phiếu Mượn Mới</button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-container">
+                <table id="borrowTable">
+                    <thead>
+                        <tr>
+                            <th>Mã Phiếu</th>
+                            <th>Họ Tên Người Mượn</th>
+                            <th>Mã Sách</th>
+                            <th>Ngày Mượn</th>
+                            <th>Hạn Trả</th>
+                            <th>Số ĐT</th>
+                            <th>Trạng Thái</th>
+                            <th>Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="borrowTableBody">
+                        <tr>
+                            <td colspan="8" class="no-data">Không có dữ liệu</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Add/Edit -->
+    <div id="borrowModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Thêm Phiếu Mượn Mới</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <form id="borrowForm" onsubmit="handleFormSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="borrowId">Mã Phiếu Mượn *</label>
+                        <input type="text" id="borrowId" name="borrowId" placeholder="VD: PM-2048">
+                        <div class="error-message" id="borrowIdError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="borrowerName">Họ Tên Người Mượn *</label>
+                        <input type="text" id="borrowerName" name="borrowerName" placeholder="VD: Nguyễn Văn A">
+                        <div class="error-message" id="borrowerNameError"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bookId">Mã Sách *</label>
+                        <input type="text" id="bookId" name="bookId" placeholder="VD: BK10234">
+                        <div class="error-message" id="bookIdError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Thể Loại Sách *</label>
+                        <select id="category" name="category">
+                            <option value="">-- Chọn thể loại --</option>
+                            <option value="CNTT">CNTT</option>
+                            <option value="Kinh tế">Kinh tế</option>
+                            <option value="Ngoại ngữ">Ngoại ngữ</option>
+                            <option value="Kỹ năng">Kỹ năng</option>
+                        </select>
+                        <div class="error-message" id="categoryError"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="borrowDate">Ngày Mượn *</label>
+                        <input type="date" id="borrowDate" name="borrowDate">
+                        <div class="error-message" id="borrowDateError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnDate">Hạn Trả *</label>
+                        <input type="date" id="returnDate" name="returnDate">
+                        <div class="error-message" id="returnDateError"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Số Điện Thoại *</label>
+                        <input type="text" id="phone" name="phone" placeholder="VD: 0912345678">
+                        <div class="error-message" id="phoneError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" placeholder="VD: user@library.vn">
+                        <div class="error-message" id="emailError"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="status">Trạng Thái Mượn *</label>
+                        <select id="status" name="status">
+                            <option value="">-- Chọn trạng thái --</option>
+                            <option value="Đang mượn">Đang mượn</option>
+                            <option value="Đã trả">Đã trả</option>
+                        </select>
+                        <div class="error-message" id="statusError"></div>
+                    </div>
+                </div>
+
+                <div class="form-row full">
+                    <div class="form-group">
+                        <label for="notes">Ghi Chú</label>
+                        <textarea id="notes" name="notes" placeholder="Nhập ghi chú (tối đa 120 ký tự)"></textarea>
+                        <div class="error-message" id="notesError"></div>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Hủy</button>
+                    <button type="submit" class="btn btn-submit">Lưu Phiếu Mượn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="./js/borrows.js"></script>
+</body>
+</html>
